@@ -36,6 +36,7 @@ See COPYRIGHT for license information.
 
 #define RTAG ']'
 #define LTAG '['
+#define TRIMCHARS " \t\r\n"
 
 #undef MEMCHECK
 #define MEMCHECK(x) if((x)==NULL) {goto nomem;} else {}
@@ -363,27 +364,18 @@ rcreadline(char** nextlinep)
 static void
 rctrim(char* text)
 {
-    char* p;
-    char* q;
-    size_t len = 0;
+    size_t start;
+    size_t len;
 
-    if(text == NULL || *text == '\0') return;
+    if(text == NULL) return;
 
-    len = strlen(text);
-
-    /* elide upto first non-trimchar */
-    for(q=text,p=text;*p;p++) {
-	if(*p != ' ' && *p != '\t' && *p != '\r') {*q++ = *p;}
-    }
-    len = strlen(p);
+    /* locate first non-trimchar */
+    start = strspn(text,TRIMCHARS);
+    len = strlen(text+start);
     /* locate last non-trimchar */
-    if(len > 0) {
-        for(size_t i = len; i-->0;) {
-	    p = &text[i];
-	    if(*p != ' ' && *p != '\t' && *p != '\r') {break;}
-	    *p = '\0'; /* elide trailing trimchars */
-        }
-    }
+    while(len > 0 && strchr(TRIMCHARS,text[start+len-1]) != NULL) len--;
+    memmove(text,text+start,len);
+    text[len] = '\0';
 }
 
 /* Order the entries: those with urls must be first,
@@ -511,6 +503,7 @@ rccompile(const char* filepath)
             *value = '\0';
             value++;
         }
+        rctrim(key); /* rclocate requires an exact match */
 	/* See if key already exists */
 	entry = rclocate(key,host,urlpath);
 	if(entry == NULL) {

@@ -27,8 +27,8 @@ noinst_PROGRAMS =
 noinst_PROGRAMS += ncpluginpath
 ncpluginpath_SOURCES = ncpluginpath.c
 
-check_PROGRAMS += tst_nclist test_ncuri test_pathcvt test_dauth tst_udf_infermodel test_readfile
-TESTS += tst_nclist test_ncuri run_pathcvt.sh test_dauth tst_udf_infermodel test_readfile
+check_PROGRAMS += tst_nclist test_ncuri test_pathcvt test_dauth tst_udf_infermodel test_readfile test_rctrim
+TESTS += tst_nclist test_ncuri run_pathcvt.sh test_dauth tst_udf_infermodel test_readfile test_rctrim
 
 # Performance tests
 if BUILD_BENCHMARKS
